@@ -24,8 +24,8 @@ import { sendRequest, REQUEST_TIMEOUT_MS } from "./transport.js";
 // it.
 export const KIMI_BASE_URL = "https://api.moonshot.ai/v1";
 
-// Matched, not parsed. An endpoint that words its refusal differently falls
-// through to provider-error, which is a worse message but never a wrong one.
+// Match recognized error messages. Report an unrecognized refusal as
+// provider-error rather than risk an incorrect classification.
 // A bare "too long" / "too large" is deliberately absent: those words also
 // appear in validation errors unrelated to size, so a generic marker would
 // misclassify them as too-much-text. `SIZE_TARGET_TOO_LONG` below covers

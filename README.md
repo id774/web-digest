@@ -71,8 +71,8 @@ the summary is shown in the side panel, beside the page
 - **Substance kept, redundancy dropped**: the central claim, the causal
   relations that matter, the conclusion and the conditions that qualify it
   survive the summary
-- **No target length**: the length that results from removing the redundancy of
-  a particular page is the length that page gets
+- **No target length**: the summary is as long as needed to preserve the
+  page's essential content while removing redundancy
 - **Optional Japanese summary output**: off by default, the summary is written
   in the page's own language. Turn on **Summarize in Japanese** in settings to
   have it written in Japanese instead, regardless of the page's language — this

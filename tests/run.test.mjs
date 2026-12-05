@@ -1010,7 +1010,7 @@ test("recorder is inert when diagnostics are off", () => {
   assert.equal(persisted, 0);
 });
 
-test("a throwing persist callback never reaches the caller", () => {
+test("exceptions thrown by the persist callback do not propagate", () => {
   const recorder = createRecorder({
     enabled: true,
     started: 0,

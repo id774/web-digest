@@ -90,9 +90,8 @@ export function isTokenSet(value) {
   return isCredentialSet(value);
 }
 
-// A model for a provider is unset when the key is absent, its value is not a
-// string, or it is empty after trimming, and an unset model is that
-// provider's own default.
+// Use the provider's default model when its settings key is absent, its
+// value is not a string, or the value is empty after trimming.
 export function resolveModelFor(provider, value) {
   const fallback = DEFAULT_MODEL_BY_PROVIDER[provider] || DEFAULT_MODEL;
   return typeof value === "string" && value.trim() !== ""

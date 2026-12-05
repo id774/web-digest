@@ -1,4 +1,4 @@
-// The one bounded-wait fetch every adapter sends its request through.
+// Provides a shared HTTP request function with a timeout for all adapters.
 //
 // This is what makes the 120-second timeout and the no-automatic-retry rule
 // identical across every adapter without each of them reimplementing an
@@ -19,11 +19,11 @@ async function readJson(response) {
   }
 }
 
-// One request, under one bounded wait covering the whole of it including
-// reading the body. A failed run is never retried automatically: an ordinary
-// page sends this once, a staged long-page run sends it once per chunk and
-// integrate step, and none of those staged sends is a retry — every one is a
-// processing step of the one run, spent on the one provider it started with.
+// Applies one timeout to the entire request, including reading the body.
+// A failed run is never retried automatically. An ordinary page uses one
+// request. A staged long-page run uses one request per chunk and integration
+// step. All of these requests are parts of the same run, not retries, and
+// use the provider selected at the start.
 //
 // Resolves to one of:
 //   { cancelled: true }

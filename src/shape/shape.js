@@ -1,4 +1,4 @@
-// Blocks in, the material to summarize out.
+// Prepares extracted text blocks for summarization.
 //
 // Pure: no storage, no clock, no randomness and no chrome API. Shaping does
 // not rewrite, translate, reorder, summarize or truncate — every judgement
