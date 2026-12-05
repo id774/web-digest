@@ -27,8 +27,8 @@ export const ANTHROPIC_VERSION = "2023-06-01";
 // summary is.
 export const MAX_OUTPUT_TOKENS = 32768;
 
-// Matched, not parsed. An endpoint that words its refusal differently falls
-// through to provider-error, which is a worse message but never a wrong one.
+// Match recognized error messages. Report an unrecognized refusal as
+// provider-error rather than risk an incorrect classification.
 // A bare "too long" / "too large" is deliberately absent: those words also
 // appear in validation errors unrelated to size, so a generic marker would
 // misclassify them as too-much-text. "prompt is too long" and

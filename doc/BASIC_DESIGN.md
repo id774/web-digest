@@ -760,10 +760,10 @@ One bounded wait, common to every adapter and applied to the whole request. On
 expiry the run fails with the timeout case of §17.
 
 **A failed run is not retried automatically.** One click by the reader is one
-run against one provider. Retrying is the reader clicking again, which keeps
-what their credential is spent on visible to them and keeps a failing
-endpoint from being called repeatedly on their behalf. Nothing here retries
-against a different provider either — see the no-fallback rule in §11.1.
+run against one provider. Retrying requires another click, so the reader
+controls when their credential is used again and the extension does not
+repeatedly call a failing endpoint on their behalf. It never retries against
+a different provider — see the no-fallback rule in §11.1.
 
 The two-minute bounded provider wait and the 25-second service-worker keepalive
 of §5.1 are separate responsibilities. The keepalive keeps Chrome's worker

@@ -14,8 +14,8 @@ import { sendRequest, REQUEST_TIMEOUT_MS } from "./transport.js";
 
 export const OPENAI_BASE_URL = "https://api.openai.com/v1";
 
-// Matched, not parsed. An endpoint that words its refusal differently falls
-// through to provider-error, which is a worse message but never a wrong one.
+// Match recognized error messages. Report an unrecognized refusal as
+// provider-error rather than risk an incorrect classification.
 // A bare "too long" / "too large" is deliberately absent: OpenAI raises those
 // same words for validation errors that have nothing to do with size (an
 // over-length model name, for one), so a generic marker would misclassify

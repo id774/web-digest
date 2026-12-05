@@ -7,8 +7,8 @@
 // or URL, the prompt, a request or response, a summary, or an exception. An
 // event that does not fit the vocabulary is dropped, not repaired.
 //
-// The record is a per-tab, session-only aid. It never decides anything about
-// the run it describes, and recording it can never throw into that run.
+// The record is kept per tab for the browser session. It does not control
+// summarization, and recording errors do not interrupt the run.
 
 import { ErrorKind, ProviderErrorDetail } from "./errors.js";
 
@@ -160,9 +160,9 @@ export function appendEvent(record, event) {
   record.last = event;
 }
 
-// The recorder a run uses. When diagnostics are off it is inert: it holds no
-// record and calls nothing. `persist` receives the record after each change
-// and is the caller's business. A failure there is never this module's.
+// Creates a recorder for a run. When diagnostics are disabled, it stores no
+// record and makes no calls. The caller supplies `persist`, which receives
+// the record after each change. Exceptions thrown by `persist` are caught.
 export function createRecorder({
   enabled,
   started,
@@ -188,7 +188,7 @@ export function createRecorder({
         appendEvent(record, event);
         persist(record);
       } catch {
-        // Recording never reaches the run it describes.
+        // Ignore diagnostic errors so they do not interrupt summarization.
       }
     },
   };

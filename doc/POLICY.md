@@ -354,7 +354,7 @@ prompt, to extraction or to shaping is allowed to do.
 ### 1.11 Dependencies
 - **The initial version has no runtime dependency, no build step and no
   bundler**, and the directory that is committed is the directory Chrome loads.
-  That is a property to be spent deliberately, not eroded.
+  Preserve this property unless a dependency is justified.
 - Do not add a dependency for something the browser's own APIs and the Chrome
   Extension APIs already do.
 - A proposed dependency states what it is for, why the standard APIs do not
@@ -537,8 +537,8 @@ history. Repository release versions are governed separately.
 ### 1.15 The Language of the Repository
 - The code, the comments, the identifiers, the documents, the screens and the
   prompt are written in English.
-- A summary is written in the language of the page being summarized, which is
-  the prompt's business and not the code's.
+- The prompt, rather than the code, instructs the model to write the summary
+  in the language of the page being summarized.
 
 Write English explanatory prose in clear, natural sentences. Do not replace a
 sentence with a label and a colon, a status prefix such as `Implement:` or

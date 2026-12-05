@@ -566,8 +566,9 @@ The `Grant or restore permission` button is a second, independent way to reach
 than one never granted. It is visible only while the selected provider is
 OpenAI, Claude or Kimi, and hidden for Sakura. Clicking it calls
 `requestProviderPermission(currentProvider)` directly, without first awaiting
-`chrome.permissions.contains` — the click itself is the user gesture the
-request needs, and checking first would spend it. A grant leaves the selected
+`chrome.permissions.contains` — the click provides the user activation needed
+for the permission request, and awaiting the check first would lose that
+activation. A grant leaves the selected
 provider unchanged and the provider status line says permission is granted. A
 denial or a rejected request leaves the selected provider unchanged and the
 provider status line says permission was not granted. Neither outcome touches
@@ -1132,7 +1133,7 @@ decide a category first and then apply a template to it.
   material on which a judgement would rest, the conclusion as it currently
   stands, and what remains unresolved.
 
-A page that is a mixture is summarized as the mixture it is.
+Summarize mixed-content pages without forcing them into a single category.
 
 ## What to reduce
 
@@ -1484,9 +1485,9 @@ cannot recall content already sent to a provider.
 
 **A failed run is never retried automatically.** One action click is one run,
 against the one provider it started with. Staged long-page requests are parts
-of that run, not retries. Retrying is the reader clicking again, which keeps
-what their credential is spent on visible to them. Nothing here retries
-against a different provider either (§11.1).
+of that run, not retries. Retrying requires another click, so the reader
+controls when their credential is used again. The extension never retries
+against a different provider (§11.1).
 
 ### 11.4 Reading the answer
 

@@ -34,7 +34,7 @@ decide a category first and then apply a template to it.
   material on which a judgement would rest, the conclusion as it currently
   stands, and what remains unresolved.
 
-A page that is a mixture is summarized as the mixture it is.
+Summarize mixed-content pages without forcing them into a single category.
 
 ## What to reduce
 
