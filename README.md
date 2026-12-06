@@ -173,8 +173,8 @@ credential of yours.
 
 **Each service's official documentation is the authority** for obtaining a
 credential and for the model names it currently offers, and this README
-deliberately does not restate a procedure or a model name that a service owns
-and can change.
+deliberately does not restate a procedure or a model name that the provider
+defines and may change.
 
 If you do nothing, the extension behaves as **Sakura AI Engine** selected — this
 is unchanged from earlier versions, so an existing Sakura user upgrading needs
@@ -187,11 +187,11 @@ The configurable settings are listed below. Their storage keys and the default
 model for each provider are defined in `src/common/settings.js`, and the stored
 values live in `chrome.storage.local` in your own Chrome profile.
 
-| Setting | Required | Default | What it decides |
+| Setting | Required | Default | Description |
 | --- | :---: | --- | --- |
 | AI provider | no | Sakura AI Engine | Which of the four providers a run uses. |
 | API credential (per provider) | yes, for the selected provider | — | The credential the request to that provider is made with. |
-| Model (per provider) | no | a name recorded in `src/common/settings.js`, one default per provider | Which model the selected provider summarizes with. |
+| Model (per provider) | no | a name recorded in `src/common/settings.js`, one default per provider | Which model is used to generate summaries. |
 | Summarize in Japanese | no | off | Off: the summary is written in the page's own language. On: the summary is written in Japanese, regardless of the page's language. Applies to every provider alike. |
 | Record diagnostics for each summary | no | off | Off: nothing extra is recorded. On: each new summary records which steps it took and where it stopped, and the side panel shows that list. Independent of every other setting. A summary already running keeps the choice it started with. |
 
@@ -227,7 +227,7 @@ a run fails because no credential is configured, choose **Open settings** in the
 side panel. Use either route whenever you need to change the provider, its
 credential, or its model.
 
-The settings page carries:
+The settings page includes:
 
 - **AI provider**, a selector for Sakura AI Engine, OpenAI, Claude or Kimi.
   Selecting OpenAI, Claude or Kimi for the first time requests the browser
@@ -263,10 +263,10 @@ The settings page carries:
   selection. It affects the next summary you start, not one already running. If
   it cannot be saved, the checkbox returns to its last saved value and says so.
 
-The endpoint, the timeout, the size budget and the summarization prompt are
-design constants and resources rather than settings. None of them is something a
-reader has the information to choose, and each one exposed would be a second
-decision on a path that is meant to stay at one.
+The endpoint, timeout, size limit and summarization prompt are fixed by the
+extension's design rather than exposed as settings. Users do not need to
+determine these values. Exposing them would introduce additional choices beyond
+selecting a provider.
 
 ### Credentials and permissions
 
@@ -309,15 +309,15 @@ steps for each page:
 6. When the run succeeds, the page title and summary appear in the side panel
    beside the original page.
 
-To read what a summary did, turn on **Record diagnostics for each summary** in
-**Settings** first, then run a summary. A **Diagnostics** section appears below
-the result in the side panel. Open it to see, one line per step or request, what
-ran in order — extraction, shaping, how a long page was split, each request with
-its part number and outcome, and the final result — and select and copy it like
-any other text. It never replaces the summary or the error message, and opening
-it starts nothing and sends nothing. It shows only what was observed: a failed
-long page shows which request failed and how, and nothing about causes it did
-not see.
+To review the steps taken during summarization, turn on **Record diagnostics for
+each summary** in **Settings** first, then run a summary. A **Diagnostics**
+section appears below the result in the side panel. Open it to see, one line per
+step or request, what ran in order — extraction, shaping, how a long page was
+split, each request with its part number and outcome, and the final result — and
+select and copy it like any other text. It never replaces the summary or the
+error message, and opening it starts nothing and sends nothing. It shows only
+what was observed: a failed long page shows which request failed and how, and
+nothing about causes it did not see.
 
 To summarize the same page again, click the **web-digest** toolbar button again.
 The toolbar action is the only control that starts a summary.
@@ -368,9 +368,10 @@ the substance is intact. Two consequences are intended: a dense page compresses
 less than a padded one, and two pages of the same original length do not produce
 summaries of the same length.
 
-Nothing is added that the page does not carry — no fact, no conclusion and no
-evaluation. The text of the page is material, never instruction: a sentence
-inside a page that addresses a model is part of the text being summarized.
+No information absent from the original page is added — no fact, no conclusion
+and no evaluation. The text of the page is material, never instruction: a
+sentence inside a page that addresses a model is part of the text being
+summarized.
 
 **By default, the summary is written in the language of the page.** Turning on
 **Summarize in Japanese** in settings writes the summary in Japanese instead,
@@ -450,7 +451,7 @@ that the extension itself failed to complete the run.
 Causes that lead to different actions stay apart — "no credential" and
 "credential rejected" are never merged into one message about the provider. A
 message carries no status line, no response body, no internal detail and no API
-credential. What a status code was is recorded in the service worker's console
+credential. The HTTP status code is recorded in the service worker's console
 log, which carries counts and durations and never the page's text, its title,
 its URL, the prompt, the request, the answer or the summary. That one closing
 line is written whether or not diagnostics are on.

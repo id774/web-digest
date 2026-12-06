@@ -471,8 +471,8 @@ little text even there ends as the "not enough text" case of §17.
   is being judged on,
 - vendoring one means shipping third-party code that runs inside every page a
   reader summarizes, which is the most sensitive position in this design,
-- it would introduce either a build step or a vendored bundle, and §4 spends
-  that budget on "the clone is the extension".
+- it would introduce either a build step or a vendored bundle, contrary to the
+  design in §4, which treats the cloned repository itself as the extension.
 
 The decision is confined, not final. **Extraction is a module behind one
 interface — a document goes in, blocks come out** — so adopting a library later
