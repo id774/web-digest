@@ -1,8 +1,8 @@
-// The only module that speaks to OpenAI.
+// This is the only module that communicates with OpenAI.
 //
-// Nothing else knows the endpoint, the header, the body or the shape of the
-// answer. The credential is a parameter: it is never stored here, never
-// logged here and never returned from here.
+// Only this module handles the endpoint, request header, request body and
+// response format. The credential is passed as a parameter and is never
+// stored, logged or returned by this module.
 //
 // This uses OpenAI's native Responses API, never the Chat Completions API,
 // the Assistants API or a compatibility layer. Every request carries
@@ -54,8 +54,8 @@ function isAccountLimit(data) {
 }
 
 // The trusted instruction becomes `instructions`. The material — the page,
-// chunk or integration text — becomes `input`. Nothing of this project's own
-// protocol is invented: this is the documented shape of a Responses request.
+// chunk or integration text — becomes `input`. This follows the documented
+// Responses API request format without introducing a custom protocol.
 export function buildRequest({ model, instruction, content, credential }) {
   return {
     url: `${OPENAI_BASE_URL}/responses`,

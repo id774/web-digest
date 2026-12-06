@@ -86,7 +86,8 @@ function isCount(value) {
   return Number.isSafeInteger(value) && value >= 0 && value <= MAX_NUMBER;
 }
 
-// A raw event in, an allowlisted event out, or null when it has no valid step.
+// Validate a raw event and return an event containing only allowed fields.
+// Return null if the event is invalid, including when it has no valid step.
 export function sanitizeEvent(raw) {
   if (!raw || typeof raw !== "object") return null;
   if (typeof raw.step !== "string" || !STEPS.has(raw.step)) return null;
@@ -114,8 +115,8 @@ export function emptyRecord(runId) {
   return record;
 }
 
-// A stored value in, a valid record out, or null. Nothing a record carries is
-// trusted just because it came from storage.
+// Validate a stored value and return a valid record, or null if it is invalid.
+// Record fields must be validated even when they are read from storage.
 export function sanitizeRecord(value) {
   if (!value || typeof value !== "object" || value.v !== RECORD_VERSION) {
     return null;
