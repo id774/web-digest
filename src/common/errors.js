@@ -74,10 +74,10 @@ const PROVIDER_ERROR_MESSAGES = {
     "The selected AI provider reported an error.",
 };
 
-// The message for a kind. An ordinary kind is chosen by the kind alone.
-// `provider-error` is refined by its fixed detail. A kind with no message is
-// a fault of this repository, and the internal-error message stands in for it
-// rather than leaving the panel blank.
+// Return the message for an error kind. Except for `provider-error`, the
+// message depends only on the kind. For `provider-error`, use the fixed detail
+// to select the message. A kind with no message indicates a repository error,
+// so use the internal-error message instead of leaving the panel blank.
 export function messageFor(kind, detail) {
   if (kind === ErrorKind.PROVIDER_ERROR) {
     return (
