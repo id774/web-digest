@@ -49,8 +49,9 @@ has not.
 
 ## 4. The problem
 
-Summarizing to a length and summarizing to a substance are different jobs, and
-what makes a long page hard to summarize well is that the two come apart.
+Summarizing to meet a length target and summarizing to preserve essential
+content are different tasks. A long page can be difficult to summarize well
+because these goals can conflict.
 
 - **What is easiest to cut is often what carries the argument.** A condition, a
   reservation, a step in a causal chain and an exception are all short, and a

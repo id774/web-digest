@@ -92,8 +92,8 @@ the summary is shown in the side panel, beside the page
   working exactly as before, with no migration
 - **No backend of its own**: there is no server belonging to this project
   anywhere in the design
-- **Nothing accumulates**: no browsing history, no page text, no summary and no
-  credential is stored on a server of this project's, because there is none
+- **Nothing accumulates**: no browsing history, page text, summary or credential
+  is stored on a server operated by this project, because there is no such server
 - **Read beside the page**: the result appears in Chrome's side panel, so the
   page it came from stays visible and untouched
 - **No build step and no dependency**: the directory you clone is the extension
@@ -111,8 +111,8 @@ posts are all pages it is expected to be used on.
 has something to compress. Nor is complete extraction promised: an unusual DOM,
 content generated after load, a shadow tree, and a page that depends on an
 authentication state may all leave too little text to work with. That is an
-ordinary outcome rather than a defect, and it is reported as itself — see
-[Limitations](#limitations).
+ordinary outcome rather than a defect, and the extension reports this outcome.
+See [Limitations](#limitations).
 
 ## Requirements
 
@@ -209,9 +209,9 @@ After loading and pinning the extension, configure a provider:
 3. Choose **Extension options** to open the settings page.
 4. Choose your **AI provider**. Leave it as **Sakura AI Engine** to keep the
    previous default, or choose **OpenAI**, **Claude** or **Kimi**. Choosing
-   any of those three for the first time asks Chrome's own permission prompt
-   for that provider's API origin — grant it to continue, or the provider
-   selection is not changed.
+   any of those three for the first time triggers Chrome's permission prompt
+   for that provider's API origin. Grant permission to continue, or the provider
+   selection remains unchanged.
 5. Enter your own API credential for the selected provider.
 6. To use a different model, enter its name in **Model**. Otherwise, leave it
    empty to use that provider's default.
