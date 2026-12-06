@@ -411,7 +411,7 @@ when it loaded:
 
 No `RunState` field carries a revision or a timestamp for this. The ordering
 above is entirely client-side bookkeeping in the panel. The opaque `runId`
-of §15.5 associates diagnostics with a run; it is not a binding generation
+of §15.5 associates diagnostics with a run. It is not a binding generation
 or a revision and is never used to order messages.
 
 - `chrome.tabs.onReplaced` triggers this same `followActiveTab()` recheck,
@@ -1057,7 +1057,7 @@ ever shown for such a page.
 
 To measure a growing chunk without re-rendering all of its preceding blocks,
 shaping precalculates each rendered block's length and the separator lengths.
-Consecutive cells of one table row use ` | `; other block boundaries use a
+Consecutive cells of one table row use ` | `. Other block boundaries use a
 blank line. Prefix lengths provide each candidate body's size, while the
 heading context is updated as completed chunks advance. Full text is rendered
 only for a selected chunk. The split boundaries, content and safety verdicts
@@ -1476,7 +1476,7 @@ aborts its controller after retiring the run identity. The signal travels
 through the selected adapter to the shared transport, which aborts the
 individual fetch currently waiting and settles the cancelled operation even
 if a fetch implementation does not reject on abort. A cancelled transport
-operation is distinct from the 120-second timeout; its adapter returns no
+operation is distinct from the 120-second timeout. Its adapter returns no
 answer, and the worker's existing run-identity checks discard it without a
 failed state, notification, closing log, diagnostic result or later staged
 request. The controller is never reused for a later run or another tab.
@@ -1993,7 +1993,7 @@ but cannot authorize display of a diagnostic record. The identity is used
 only for ownership and diagnostic matching, never as a timestamp, ordering
 number, page identity or reader-facing value. **There is no URL, timestamp,
 credential, material, request, response or provider name in the state.**
-The other five fields hold what the panel renders; the diagnostic record
+The other five fields hold what the panel renders. The diagnostic record
 itself remains separate.
 
 ## 16. Messages
@@ -2320,7 +2320,7 @@ with a summary of the stated length), counting what the recorder keeps:
 These measurements predate the run identity field. A record carrying a
 UUID v4 uses 47 more bytes in its JSON representation. The same byte bound
 and reserved result space apply to the complete record, including that
-field; the bounds are unchanged.
+field. The bounds are unchanged.
 
 An event is about 120 bytes on average and at most about 200 bytes for a
 failed request. The longest run chosen as representative is the third: a page
@@ -2640,7 +2640,7 @@ specification would be written against.
 | tab-update navigation boundary (§17) | a `changeInfo` object | true for `status: "loading"` or the presence of its own `url` property, false otherwise | the URL property's value is never read |
 | the diagnostic event vocabulary (§19.2) | a raw event | an event of the fixed vocabulary and integers, or null | every value outside the vocabulary is dropped. No free-form string survives |
 | the retention bounds (§19.3) | a record and an event | the record with the event appended, or counted in `dropped` | just below, at and past each bound, with the largest events and with the result reserved |
-| the recorder and the observed run (§19.1) | a fake Chrome, a `fetch` stub and invented pages, with the preference on and off | the same observable state, requests and closing line either way, with run identity metadata and an ordered record when enabled | deferred or failed diagnostic storage does not delay the run; the matching final record can arrive after the terminal state |
+| the recorder and the observed run (§19.1) | a fake Chrome, a `fetch` stub and invented pages, with the preference on and off | the same observable state, requests and closing line either way, with run identity metadata and an ordered record when enabled | deferred or failed diagnostic storage does not delay the run. The matching final record can arrive after the terminal state |
 | the diagnostic display (§19.5) | a fake panel document, state messages and a fake `chrome.storage.session` | formatted text only for a record matching the confirmed run of the bound tab | stale snapshots, other tabs or runs, idle or unknown state, removals, unreadable, malformed and legacy values |
 
 Four properties make that possible, and each is a constraint on the
