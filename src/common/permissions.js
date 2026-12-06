@@ -4,7 +4,7 @@
 //
 // Nothing here ever requests a permission on its own initiative: requesting
 // happens only from the reader's explicit action in the options page (see
-// options.js), and a run only ever checks whether a permission already holds.
+// options.js), and a run only ever checks whether permission has already been granted.
 
 import { Provider } from "./settings.js";
 
@@ -44,7 +44,7 @@ export async function hasProviderPermission(
 // This does not wait on hasProviderPermission() / permissions.contains()
 // first: Chrome itself resolves without a prompt when the permission already
 // holds, and an asynchronous pre-check here would only risk losing the user
-// gesture before request() runs. Checking whether a permission already holds
+// gesture before request() runs. Checking whether permission has already been granted
 // is hasProviderPermission()'s job, at the start of a run.
 export async function requestProviderPermission(
   provider,

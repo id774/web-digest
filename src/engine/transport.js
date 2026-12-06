@@ -4,7 +4,7 @@
 // identical across every adapter without each of them reimplementing an
 // AbortController and a race against a timer. It knows nothing about any
 // provider's protocol: it returns a raw outcome, and each adapter maps that
-// outcome to its own error kinds and reads its own answer shape.
+// outcome to its own error kinds and parses its own response format.
 
 // Two minutes. A whole page summarized in one non-streaming request is a slow
 // request by nature, and a limit short enough to cut a working run would turn
