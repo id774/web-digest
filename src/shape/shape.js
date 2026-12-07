@@ -251,7 +251,7 @@ export function chunkMaterial(material, limit = MAX_REQUEST_MATERIAL_CHARS) {
     return splitBlock(block, blockLimit);
   });
 
-  // A table-cell next to the preceding cell of the same row uses " | ";
+  // A table-cell next to the preceding cell of the same row uses " | ", while
   // every other boundary uses "\n\n". Subtract the first separator for
   // each slice because render() never prefixes the first block of a chunk.
   const separatorLengths = new Array(expanded.length).fill(0);

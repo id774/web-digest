@@ -64,7 +64,7 @@ test("the packaged prompt describes the final overview and matches the design", 
   assert.match(prompt, /beginning with the\nline `HIGHLIGHTS`/);
   assert.match(prompt, /\n    HIGHLIGHTS\n[^\n]+\n[^\n]+\n[^\n]+\n\n    SUMMARY\n/);
   assert.match(prompt, /fixed English marker words, each alone on its\n {2}line/);
-  assert.match(prompt, /every `LANGUAGE MODE`; never translate\n {2}them/);
+  assert.match(prompt, /every `LANGUAGE MODE`\. Never translate\n {2}them/);
   assert.match(prompt, /layout markers, not Markdown headings/);
   assert.match(prompt, /Write one to three highlights/);
   assert.match(prompt, /no number, bullet, "- ", or other Markdown marker/);
