@@ -17,9 +17,9 @@ async function readDetailedDesign() {
   );
 }
 
-test("the manifest is valid JSON carrying the v1.1.2 version", async () => {
+test("the manifest is valid JSON carrying the v1.1.3 version", async () => {
   const manifest = await readManifest();
-  assert.equal(manifest.version, "1.1.2");
+  assert.equal(manifest.version, "1.1.3");
 });
 
 test("Sakura's host permission stays required", async () => {
@@ -68,7 +68,7 @@ test("doc/DETAILED_DESIGN.md's manifest example carries the same version as mani
 
 test("diagnostics add no permission, host, script, or dependency", async () => {
   const manifest = await readManifest();
-  assert.equal(manifest.version, "1.1.2");
+  assert.equal(manifest.version, "1.1.3");
   assert.deepEqual(manifest.permissions, [
     "activeTab",
     "scripting",
@@ -89,7 +89,11 @@ test("doc/VERSIONS preserves the finalized release and records both maintenance 
     new URL("../doc/VERSIONS", import.meta.url),
     "utf8",
   );
-  const top = versions.split("\n\n")[1];
+  const entries = versions.split("\n\n");
+  const pending = entries[1];
+  assert.match(pending, /^v1\.1\.3 \(Release Date: TBD\)\n-+\n/);
+  assert.equal(pending.split("\n").filter((line) => line.startsWith("- ")).length, 1);
+  const top = entries[2];
   assert.match(top, /^v1\.1\.2 \(2026-11-24\)\n-+\n/);
   const bullets = top.split("\n").filter((line) => line.startsWith("- "));
   assert.equal(bullets.length, 8);
