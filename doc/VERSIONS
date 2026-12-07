@@ -1,6 +1,11 @@
 web-digest Repository Version History
 =====================================
 
+v1.1.3 (Release Date: TBD)
+--------------------------
+- Improved English in documentation, source comments, and summarization
+  prompts, and clarified repository maintenance policies.
+
 v1.1.2 (2026-11-24)
 -------------------
 - Improved extension icon legibility at small sizes in Chrome's toolbar.
