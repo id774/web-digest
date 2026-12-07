@@ -1120,7 +1120,7 @@ because the page carried little redundancy has not.
 
 ## What to keep
 
-Keep what this page makes essential. Read that off the page itself; do not
+Keep what this page makes essential. Read that off the page itself. Do not
 decide a category first and then apply a template to it.
 
 - An essay or an article: the central claim, the main grounds for it, the
@@ -1167,7 +1167,7 @@ line `HIGHLIGHTS`:
     The full summary begins here.
 
 - `HIGHLIGHTS` and `SUMMARY` are fixed English marker words, each alone on its
-  line. Write them exactly as shown in every `LANGUAGE MODE`; never translate
+  line. Write them exactly as shown in every `LANGUAGE MODE`. Never translate
   them, and never use either word alone on a line anywhere else. They are
   layout markers, not Markdown headings.
 - Write one to three highlights, each as one non-empty line of plain text with
@@ -1214,7 +1214,7 @@ The task carries a `LANGUAGE MODE` of either `source` or `japanese`.
 - `source`: Do not translate. Write the summary in the language the page is
   written in.
 - `japanese`: Write the summary in Japanese, regardless of the language the
-  page is written in. Generate the Japanese summary directly; do not write it
+  page is written in. Generate the Japanese summary directly. Do not write it
   in the page's own language first and then translate that draft.
 
 Either mode is the same semantic compression: what changes is the language
@@ -1751,8 +1751,8 @@ PROVIDER_HOST_PERMISSION = {
   kimi: "https://api.moonshot.ai/*",
 };
 needsOptionalPermission(provider)       // false for sakura, true for the others
-hasProviderPermission(provider)         // chrome.permissions.contains; always true for sakura
-requestProviderPermission(provider)     // chrome.permissions.request; always true for sakura
+hasProviderPermission(provider)         // chrome.permissions.contains (always true for sakura)
+requestProviderPermission(provider)     // chrome.permissions.request (always true for sakura)
 ```
 
 `requestProviderPermission` is called only from the options page, from either
