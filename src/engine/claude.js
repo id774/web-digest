@@ -61,6 +61,10 @@ export function buildRequest({ model, instruction, content, credential }) {
     headers: {
       "x-api-key": credential,
       "anthropic-version": ANTHROPIC_VERSION,
+      // Anthropic refuses a request sent from a browser origin, such as this
+      // extension's service worker, unless this header is present. It carries
+      // no credential and no page content.
+      "anthropic-dangerous-direct-browser-access": "true",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

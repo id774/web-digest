@@ -36,6 +36,11 @@ const EXTRACT_FILE = "src/extract/extract.js";
 // summarization operation runs.
 export const SERVICE_WORKER_KEEPALIVE_INTERVAL_MS = 25000;
 
+// The depth at which staged summarization stops dividing material. The page
+// itself is depth 0, and each round of integration adds one. Material still
+// over the per-request budget at this depth ends the run as too-much-text.
+export const MAX_INTEGRATION_DEPTH = 8;
+
 const KNOWN_KINDS = new Set(BLOCK_KINDS);
 const activeRuns = new Map();
 const diagnosticOwners = new Map();
@@ -161,8 +166,10 @@ export function startDiscard(tabId, discard) {
   return enqueueStateMutation(tabId, discard);
 }
 
+// Settles once the mutation already queued for this tab has settled, whether
+// it succeeded or failed. The caller that queued it handles its failure.
 export async function waitForDiscard(tabId) {
-  await tabMutationQueue.get(tabId);
+  await tabMutationQueue.get(tabId)?.catch(() => {});
 }
 
 // An object, with blocks an array and title a string, every block carrying a
@@ -266,7 +273,7 @@ export async function summarizeMaterial(
 
   // Bound malformed or non-compressing answers without declining ordinary
   // long pages before their content has been processed.
-  if (depth >= 8) {
+  if (depth >= MAX_INTEGRATION_DEPTH) {
     observe(DiagStep.SPLIT, {
       depth,
       chars: material.charCount,

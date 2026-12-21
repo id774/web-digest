@@ -43,6 +43,14 @@ test("the request is the documented Messages call, to one origin", () => {
   assert.equal(Object.prototype.hasOwnProperty.call(request.headers, "Authorization"), false);
 });
 
+test("the request carries the header Anthropic requires from a browser origin", () => {
+  const request = buildRequest(CALL);
+  assert.equal(
+    request.headers["anthropic-dangerous-direct-browser-access"],
+    "true",
+  );
+});
+
 test("the instruction becomes the top-level system and the material a user message", () => {
   const body = JSON.parse(buildRequest(CALL).body);
   assert.equal(body.model, CALL.model);

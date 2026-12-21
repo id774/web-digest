@@ -648,7 +648,8 @@ test("S02: more than 200000 characters preserve all ordered blocks and exact chu
   let section = "";
   for (const chunk of chunks) {
     const body = render(chunk.blocks);
-    const text = section ? `SECTION: ${section}\n\n${body}` : body;
+    const context = chunk.blocks[0].kind === "heading" ? "" : section;
+    const text = context ? `SECTION: ${context}\n\n${body}` : body;
     assert.equal(chunk.text, text);
     assert.equal(chunk.charCount, title.length + text.length);
     assert.equal(chunk.blockCount, chunk.blocks.length);
@@ -658,4 +659,23 @@ test("S02: more than 200000 characters preserve all ordered blocks and exact chu
       if (block.kind === "heading") section = block.text;
     }
   }
+});
+
+test("a chunk that opens with a heading carries only the headings that enclose it", () => {
+  const blocks = [
+    { kind: "heading", level: 1, text: "Top" },
+    { kind: "heading", level: 2, text: "Section A" },
+    { kind: "paragraph", text: "a".repeat(60) },
+    { kind: "heading", level: 2, text: "Section B" },
+    { kind: "paragraph", text: "b".repeat(60) },
+  ];
+  const chunks = chunkMaterial({ title: "T", blocks }, 100);
+  assert.deepEqual(
+    chunks.map((chunk) => chunk.text),
+    [
+      `# Top\n\n## Section A\n\n${"a".repeat(60)}`,
+      `SECTION: Top\n\n## Section B\n\n${"b".repeat(60)}`,
+    ],
+  );
+  assert.deepEqual(chunks.map((chunk) => chunk.charCount), [82, 89]);
 });

@@ -235,7 +235,7 @@ export function chunkMaterial(material, limit = MAX_REQUEST_MATERIAL_CHARS) {
   // shorter, never longer, so every split piece's own, independently
   // computed fence is never longer than the one this reserve already
   // accounted for. The actual per-position overhead of heading context
-  // (§10.3) is not guessed at on top of that, with a fixed reserve or
+  // (§9.2) is not guessed at on top of that, with a fixed reserve or
   // otherwise, since that guess is what let a block that truly fit fine
   // get split needlessly. A block that genuinely cannot fit once its real
   // heading context is added still meets the existing safety check below
@@ -279,6 +279,18 @@ export function chunkMaterial(material, limit = MAX_REQUEST_MATERIAL_CHARS) {
   let start = 0;
 
   while (start < expanded.length) {
+    // A chunk that opens with a heading carries that heading in its body, so
+    // its context is only the headings that enclose it. An earlier heading at
+    // the same level or deeper does not enclose it.
+    const first = expanded[start];
+    if (first.kind === "heading") {
+      while (
+        headings.length &&
+        headings[headings.length - 1].level >= first.level
+      ) {
+        headings.pop();
+      }
+    }
     const context = contextText(headings);
     const overhead = material.title.length + (context ? context.length + 2 : 0);
     let end = start;

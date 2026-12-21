@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import {
   LanguageMode,
+  MAX_INTEGRATION_DEPTH,
   SERVICE_WORKER_KEEPALIVE_INTERVAL_MS,
   claimRun,
   composeInstruction,
@@ -872,6 +873,23 @@ test("large integration input is compressed in further stages", async () => {
     requests.filter((r) => r.instruction.endsWith("TASK: chunk")).length > 2,
   );
   assert.equal(requests.at(-1).instruction.endsWith("TASK: integrate"), true);
+});
+
+test("material still over the budget at MAX_INTEGRATION_DEPTH fails as too-much-text without calling the provider", async () => {
+  assert.equal(MAX_INTEGRATION_DEPTH, 8);
+  let calls = 0;
+  const text = "source ".repeat(MAX_REQUEST_MATERIAL_CHARS);
+  const answer = await summarizeMaterial(
+    { title: "Huge", text, charCount: text.length + 4 },
+    INSTRUCTION,
+    async () => {
+      calls += 1;
+      return { ok: true, summary: "should not be called" };
+    },
+    MAX_INTEGRATION_DEPTH,
+  );
+  assert.deepEqual(answer, { ok: false, kind: ErrorKind.TOO_MUCH_TEXT });
+  assert.equal(calls, 0);
 });
 
 test("one failed chunk fails the whole long-page run", async () => {
