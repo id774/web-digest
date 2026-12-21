@@ -92,7 +92,21 @@ test("doc/VERSIONS preserves the finalized release and records both maintenance 
   const entries = versions.split("\n\n");
   const pending = entries[1];
   assert.match(pending, /^v1\.1\.3 \(Release Date: TBD\)\n-+\n/);
-  assert.equal(pending.split("\n").filter((line) => line.startsWith("- ")).length, 1);
+  const pendingBullets = pending.split("\n").filter((line) => line.startsWith("- "));
+  assert.equal(pendingBullets.length, 4);
+  assert.equal(
+    pendingBullets[1],
+    "- Sent the header Anthropic requires from a browser origin with each Claude",
+  );
+  assert.equal(
+    pendingBullets[2],
+    "- Gave each long-page chunk only the headings that enclose its start as its",
+  );
+  assert.equal(
+    pendingBullets[3],
+    "- Kept a failed state write from turning a concurrent side-panel state read",
+  );
+  for (const line of pending.split("\n")) assert.ok(line.length <= 80, line);
   const top = entries[2];
   assert.match(top, /^v1\.1\.2 \(2026-11-24\)\n-+\n/);
   const bullets = top.split("\n").filter((line) => line.startsWith("- "));

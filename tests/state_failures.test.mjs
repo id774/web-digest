@@ -121,6 +121,44 @@ test("a storage.session read failure answers getState with an explicit internal-
   }
 });
 
+test("a getState that waits behind a state write that fails still answers with the stored state", async () => {
+  const { chrome, listeners, store, pendingSets } = makeFakeChrome();
+  try {
+    const worker = await loadWorker(chrome);
+    const stored = {
+      phase: "succeeded",
+      title: "An earlier title",
+      summary: "An earlier summary.",
+      errorKind: "",
+      errorDetail: "",
+    };
+    store.set("run:71", stored);
+
+    assert.equal(worker.claimRun(71), true);
+    const run = worker.currentRun(71);
+    const failing = worker.fail(71, run, "A title", Date.now(), ErrorKind.TIMEOUT);
+    await flushUntil(() => pendingSets.length === 1);
+
+    let response;
+    const handled = listeners.message(
+      { type: MessageType.GET_STATE, tabId: 71 },
+      {},
+      (value) => {
+        response = value;
+      },
+    );
+    assert.equal(handled, true);
+
+    pendingSets[0].reject(new Error("storage unavailable"));
+    await failing;
+    await flushUntil(() => response !== undefined);
+
+    assert.deepEqual(response, stored);
+  } finally {
+    delete globalThis.chrome;
+  }
+});
+
 test("fail() never throws even when the write it attempts also fails, and broadcasts the state directly", async () => {
   const { chrome, calls } = makeFakeChrome();
   try {

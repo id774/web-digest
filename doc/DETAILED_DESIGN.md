@@ -106,11 +106,11 @@ of the repository but are outside this architectural view.
 | `src/extract/extract.js` | the injected pass | reading one document into blocks (§7) | nothing |
 | `src/shape/shape.js` | a pure module | blocks in, material out. The two size verdicts (§8, §9) | nothing |
 | `src/engine/dispatcher.js` | a pure module of its own logic | selecting one adapter by provider and calling it. No fallback path (§11.1) | `sakura.js`, `openai.js`, `claude.js`, `kimi.js`, `transport.js`, `settings.js`, `errors.js` |
-| `src/engine/transport.js` | a pure module but for `fetch` | the one bounded-wait request every adapter sends through, shared rather than reimplemented once per adapter (§11.5) | nothing |
-| `src/engine/sakura.js` | a pure module but for `fetch` (via `transport.js`) | the Sakura AI Engine request, reading the answer, mapping a failure to an error kind (§11.2, §11.3) | `errors.js`, `transport.js` |
-| `src/engine/openai.js` | a pure module but for `fetch` (via `transport.js`) | the OpenAI Responses request, reading the answer, mapping a failure to an error kind (§11.2, §11.3) | `errors.js`, `transport.js` |
-| `src/engine/claude.js` | a pure module but for `fetch` (via `transport.js`) | the Claude Messages request, reading the answer, mapping a failure to an error kind (§11.2, §11.3) | `errors.js`, `transport.js` |
-| `src/engine/kimi.js` | a pure module but for `fetch` (via `transport.js`) | the Kimi Chat Completions request, reading the answer, mapping a failure to an error kind (§11.2, §11.3) | `errors.js`, `transport.js` |
+| `src/engine/transport.js` | a pure module but for `fetch` | the one bounded-wait request every adapter sends through, shared rather than reimplemented once per adapter (§11.3) | nothing |
+| `src/engine/sakura.js` | a pure module but for `fetch` (via `transport.js`) | the Sakura AI Engine request, reading the answer, mapping a failure to an error kind (§11.2, §11.4, §11.6) | `errors.js`, `transport.js` |
+| `src/engine/openai.js` | a pure module but for `fetch` (via `transport.js`) | the OpenAI Responses request, reading the answer, mapping a failure to an error kind (§11.2, §11.4, §11.6) | `errors.js`, `transport.js` |
+| `src/engine/claude.js` | a pure module but for `fetch` (via `transport.js`) | the Claude Messages request, reading the answer, mapping a failure to an error kind (§11.2, §11.4, §11.6) | `errors.js`, `transport.js` |
+| `src/engine/kimi.js` | a pure module but for `fetch` (via `transport.js`) | the Kimi Chat Completions request, reading the answer, mapping a failure to an error kind (§11.2, §11.4, §11.6) | `errors.js`, `transport.js` |
 | `src/panel/panel.html` | the panel document | the four state regions, the collapsible diagnostics section and the way to the options page | `panel.js`, `panel.css` |
 | `src/panel/panel.js` | the panel's script | asking for the state and rendering it (§16, §17), and reading and showing the tab's diagnostic record (§19.5) | `errors.js`, `messages.js`, `diagnostics.js` |
 | `src/panel/panel.css` | the panel's stylesheet | legibility of the result beside the page | nothing |
@@ -133,18 +133,20 @@ and the worker already exchange there, and the optional diagnostic record
 ### 3.2 The direction of dependency
 
 ```text
-   panel.js ─┐                    ┌─ shape.js
-             ├─> common/*  <──────┤
-  options.js ┘                    └─ dispatcher.js ─┬─ sakura.js ──┐
+   panel.js ─┐
+             ├─> common/*  <──────── dispatcher.js ─┬─ sakura.js ──┐
+  options.js ┘
                                                      ├─ openai.js  ├─> transport.js
                         service_worker.js ──────────┼─ claude.js  ┤
                                                      └─ kimi.js   ─┘
 
+  shape.js    — depends on nothing
   extract.js  — depends on nothing, and nothing imports it
 ```
 
-**No arrow points back.** `common/` imports nothing but `settings.js` from
-`permissions.js`. `shape.js` and the adapters know only the shapes in
+**No arrow points back.** Within `common/`, `permissions.js` imports
+`settings.js` and `diagnostics.js` imports `errors.js`, and `common/` imports
+nothing else. `shape.js` and the adapters know only the shapes in
 §15. The dispatcher knows only which adapter a provider identifier selects.
 The worker is the only file that knows all of them. Adding or changing a
 provider touches its own adapter file and the settings. Improving the prompt
@@ -884,7 +886,7 @@ is to never carry the URL at all.
 | a `file://` page, and **Allow access to file URLs** is granted | injection succeeds. The page proceeds through the ordinary extraction path (§7.1–§7.4) | — |
 | the `activeTab` grant has lapsed (§5.3) | `executeScript` rejects | `page-unreadable` |
 | the injected function throws | no result, or a rejected promise | `page-unreadable` |
-| it returns no result, or one that is not the shape above | a value that fails the check in §22 step 6 | `page-unreadable` |
+| it returns no result, or one that is not the shape above | a value that fails the check in §22 step 9 | `page-unreadable` |
 | it returns a result whose `blocks` are empty | the shape is valid, the material is empty | `too-little-text` (§9.1) |
 
 **No third-party extraction library is used**, for the three reasons in basic
@@ -977,6 +979,7 @@ measure the material and decide the two verdicts of §9.
 {
   title: "The title of the page",
   text:  "# A heading\n\nA paragraph.\n\n- an item\n",
+  blocks: [ /* normalized blocks, in order */ ],
   charCount: 1234,
   blockCount: 42
 }
@@ -1014,41 +1017,50 @@ material stay on the one-request path. It is counted in characters because
 shaping has no provider-specific tokenizer and does not equate characters with
 tokens.
 
-The splitter keeps the ordered shaped blocks. It prefers level 2 heading
-boundaries, then lower headings, then paragraph, list, quote, code and table
-boundaries. Only a block too large to fit alone is divided within its text —
-except a `heading`, which is never divided: splitting a heading's text across
-several heading blocks would corrupt the very hierarchy §8.2's dedupe and
-§10.3's heading context both rely on, so a `heading` is always kept as one
-block or not fit into any chunk at all. For every kind but `code` and
-`heading`, that division happens at a line, sentence or whitespace boundary
-where possible, and each piece is trimmed at the new edge the split
-introduced. A `code` block is divided differently, since a line break and
-its indentation are meaningful content here (§8.1), not whitespace a split
-may absorb: the division prefers a line boundary, never trims a piece, and
-falls back to cutting mid-line only when a single line is itself longer than
-the limit — never by truncating, sampling or otherwise dropping any of that
-line. Wherever a division has to cut at the limit itself, whether in a `code`
-block or any other, it never falls between the two UTF-16 code units of a
-surrogate pair, so a supplementary character is never split across chunks.
-When no cut satisfies that together with the limit and the block's full text,
+The splitter keeps the ordered shaped blocks. It prefers level 1 and level 2
+heading boundaries, then lower headings, then paragraph, list, quote, code and
+table boundaries. Only a block too large to fit alone is divided within its
+text — except a `heading`, which is never divided: splitting a heading's text
+across several heading blocks would corrupt the very hierarchy §8.3's dedupe
+and the heading context described below both rely on, so a `heading` is always
+kept as one block or not fit into any chunk at all. For every kind but `code`
+and `heading`, that division happens at a line, sentence or whitespace
+boundary where possible, and each piece is trimmed at the new edge the split
+introduced. A `code` block is divided differently, since a line break and its
+indentation are meaningful content here (§8.1), not whitespace a split may
+absorb: the division prefers a line boundary, never trims a piece, and falls
+back to cutting mid-line only when a single line is itself longer than the
+limit — never by truncating, sampling or otherwise dropping any of that line.
+Wherever a division has to cut at the limit itself, whether in a `code` block
+or any other, it never falls between the two UTF-16 code units of a surrogate
+pair, so a supplementary character is never split across chunks. When no cut
+satisfies that together with the limit and the block's full text,
 `chunkMaterial` fails closed as described below. Concatenating a `code`
 block's pieces in order always reproduces its original text exactly. A `code`
 block's fence is chosen long enough that no run of backticks already in its
 text can be mistaken for the closing fence, without altering the code text
 itself. That same delimiter's actual length is what the budget below is
 measured against, for the block as a whole and for each of its split pieces
-alike. Each chunk carries the page title and the
-heading context active at its start.
+alike. Each chunk carries the page title and the heading context active at its
+start.
+
+The heading context is one line, `SECTION: ` followed by the texts of the
+headings that enclose the chunk's first block, outermost first and joined by
+` > `, then a blank line before the chunk's rendered body. A heading encloses
+a block when it comes before the block, has a smaller level number than every
+heading between them, and has a smaller level number than the block itself
+when the block is a heading. When a chunk opens with a heading, that heading
+is part of its body, and only the headings that enclose it form the context.
+A chunk with no enclosing heading carries no `SECTION:` line.
 
 **Every chunk `chunkMaterial` returns satisfies `charCount <= limit`.** The
 title, the active heading context and the block text are never truncated,
 sampled or ranked away to force a chunk under budget. Three situations can
-make a safe partition impossible: the title's own length can leave no room
-for any body text in the same material, a single `heading` block can be too
-large to fit alone even in an otherwise-empty chunk, or the heading-context
-line carried into a later chunk (§10.3) can push that chunk over the limit
-even though the block starting it would fit alone. In every such case
+make a safe partition impossible: the title's own length can leave no room for
+any body text in the same material, a single `heading` block can be too large
+to fit alone even in an otherwise-empty chunk, or the heading-context line
+carried into a later chunk (described above) can push that chunk over the
+limit even though the block starting it would fit alone. In every such case
 `chunkMaterial` returns an empty array rather than a partial or an oversized
 one, and the worker's staged summarizer reads that as `too-much-text` — the
 same "chunks.length < 2" path a page just under two chunks already takes. No
@@ -1066,9 +1078,12 @@ remain unchanged.
 Each chunk that is sent is semantically compressed. Their summaries are
 combined and sent through an integration task which reconstructs one
 page-level summary and unifies repetition. If the combined summaries exceed
-the same budget, they are compressed and integrated in further stages. No
-original chunk is omitted and no partial result is displayed after an API
-failure.
+the same budget, they are compressed and integrated in further stages. The
+page itself is depth 0, and each round of integration adds one. Material that
+is still over the budget at depth `MAX_INTEGRATION_DEPTH` (§14) is not divided
+again and ends the run as `too-much-text`, which bounds answers that do not
+compress. No original chunk is omitted and no partial result is displayed
+after an API failure.
 
 ### 9.3 The provider's own refusal
 
@@ -1284,15 +1299,16 @@ omitted and the body begins with `BODY:`.
 **The boundary between the instruction and the content is a field boundary in
 this logical request**, not a delimiter inside one string. Each adapter (§11)
 maps `instruction` and `content` onto its own provider's trusted and untrusted
-parts — Sakura's `system` and `user` messages, OpenAI's `instructions` and
-`input`, Claude's top-level `system` and its one user message — never onto one
-string a marker could be found inside. A `TASK:` or `LANGUAGE MODE:` line
-appearing inside `content` is text the page happened to contain — it is data,
-and it cannot change which task or language mode the worker chose, because
-those live only in `instruction`, on the trusted side of the field boundary
-each adapter builds. That is what makes "this text is data" a statement about
-the request rather than a hope in a prompt, and it is why nothing in this
-design searches the material for such a line or strips one out of it.
+parts — Sakura's and Kimi's `system` and `user` messages, OpenAI's
+`instructions` and `input`, Claude's top-level `system` and its one user
+message — never onto one string a marker could be found inside. A `TASK:` or
+`LANGUAGE MODE:` line appearing inside `content` is text the page happened to
+contain — it is data, and it cannot change which task or language mode the
+worker chose, because those live only in `instruction`, on the trusted side of
+the field boundary each adapter builds. That is what makes "this text is data"
+a statement about the request rather than a hope in a prompt, and it is why
+nothing in this design searches the material for such a line or strips one out
+of it.
 
 ### 10.4 How the output language is composed
 
@@ -1395,6 +1411,7 @@ an OpenAI-compatible endpoint:
 POST https://api.anthropic.com/v1/messages
 x-api-key: <the reader's credential>
 anthropic-version: 2023-06-01
+anthropic-dangerous-direct-browser-access: true
 Content-Type: application/json
 
 {
@@ -1404,6 +1421,13 @@ Content-Type: application/json
   "messages": [ { "role": "user", "content": "<content>" } ]
 }
 ```
+
+`anthropic-dangerous-direct-browser-access: true` is the header Anthropic
+requires on a request sent from a browser origin. The worker's request comes
+from the extension's own origin, and without this header Anthropic rejects it
+as an authentication error with HTTP 401, which §11.6 would report as
+`credential-rejected` even for a valid API key. The header carries no
+credential and no page content, and it changes nothing else about the request.
 
 `max_tokens` is `MAX_OUTPUT_TOKENS`, fixed at 32768 in this adapter (§14). It
 is this extension's own fixed request-level output limit, sent because the
@@ -1607,7 +1631,8 @@ status codes and error body:
 | a 2xx answer with no usable content, by the rule of §11.4 | `no-usable-summary` | — |
 
 The length test looks for `context_length`, `context length` and `maximum
-context` (plus, for Claude, `prompt is too long` and `request_too_large`) as
+context` (plus, for Claude, `prompt is too long` and `request_too_large`, and
+for Kimi, `prompt tokens + max_tokens exceeds the model specification`) as
 exact substrings of the error fields of the answer, case-insensitively.
 `request_too_large` is Anthropic's own documented `error.type` for its HTTP
 413, and is recognized directly rather than falling through to a generic
@@ -1868,6 +1893,7 @@ choose, and each one exposed would be a second decision on a path requirement
 | `MIN_MATERIAL_CHARS` | 200 | `shape.js` | below this many characters of rendered body text (never the title) a page has too little text (§9.1) |
 | `MAX_REQUEST_MATERIAL_CHARS` | 200000 | `shape.js` | the material budget for one request (§9.2) |
 | `REQUEST_TIMEOUT_MS` | 120000 | `transport.js` | one bounded wait for the whole request, shared by every adapter (§11.3) |
+| `MAX_INTEGRATION_DEPTH` | 8 | `service_worker.js` | the staged-summarization depth at which material still over the per-request budget ends the run as `too-much-text` instead of being divided again, the page itself being depth 0 (§9.2) |
 | `SERVICE_WORKER_KEEPALIVE_INTERVAL_MS` | 25000 | `service_worker.js` | the interval between trivial runtime API calls that reset the worker's lifetime timer while the summarization operation is active, and no reader-facing setting or provider deadline (§22) |
 | `MAX_EVENTS` | 400 | `diagnostics.js` | the most events one run's diagnostic record keeps, the result included (§19.3) |
 | `RESERVED_FOR_RESULT` | 4 | `diagnostics.js` | the events at the end of `MAX_EVENTS` that only the final result may take (§19.3) |
@@ -2080,8 +2106,10 @@ The four states of basic design §14, one per tab.
   state is never broadcast. A `getState` request that begins while a state
   mutation for that tab is already queued waits for that queue before
   reading session storage, so it does not return the state between an
-  invalidated write and the cleanup already queued behind it. Diagnostic
-  mutations are not part of this queue and do not delay the read.
+  invalidated write and the cleanup already queued behind it. The read waits
+  for that queue whether its last mutation succeeds or fails, and a failed
+  write does not turn the read into the `internal-error` response of §16.
+  Diagnostic mutations are not part of this queue and do not delay the read.
 - A `chrome.storage.session.set` failure is not mistaken for success: the run
   continues past it only if the write actually went through. Where that
   write was the run's own failure state — the outer catch of §22, or an
@@ -2136,8 +2164,8 @@ selected AI provider" rather than assuming which one it is.
 | `credential-rejected` | the selected provider's adapter, HTTP 401 (§11.6) | the status is logged, not part of the message | "The selected AI provider refused the credential. Check it in Settings." | yes, that provider's credential |
 | `provider-unreachable` | the selected provider's adapter, `fetch` rejects | the exception is not carried further | "The selected AI provider could not be reached. Check your connection and try again." | no |
 | `timeout` | the selected provider's adapter, the abort at `REQUEST_TIMEOUT_MS` (§11.3), or Claude's HTTP 504 (§11.6) | the elapsed time, or the status, is logged | "The selected AI provider took too long to answer. Trying again is reasonable." | no |
-| `provider-error` / `rate-limited` | the selected provider's adapter, HTTP 429 without a documented account-limit signal | the status is logged | "The selected AI provider reported a rate limit. Try again later." | no |
-| `provider-error` / `account-limit` | the selected provider's adapter, an OpenAI HTTP 429 with a documented account-limit `error.code`/`error.type`, or Claude's HTTP 402 (§11.6) | the status is logged | "The selected AI provider reported a billing or usage-limit problem. Check the provider account's billing and usage limits." | no — the provider account's own billing/usage settings, not this extension's |
+| `provider-error` / `rate-limited` | the selected provider's adapter, HTTP 429 without a documented account-limit signal, except that a Kimi HTTP 429 is rate-limited only when its `error.type` is `rate_limit_reached_error` (§11.6) | the status is logged | "The selected AI provider reported a rate limit. Try again later." | no |
+| `provider-error` / `account-limit` | the selected provider's adapter, an OpenAI HTTP 429 with a documented account-limit `error.code`/`error.type`, a Kimi HTTP 429 whose `error.type` is `exceeded_current_quota_error`, or Claude's HTTP 402 (§11.6) | the status is logged | "The selected AI provider reported a billing or usage-limit problem. Check the provider account's billing and usage limits." | no — the provider account's own billing/usage settings, not this extension's |
 | `provider-error` / `refused` | the selected provider's adapter, HTTP 404 for OpenAI, Claude or Kimi | the status is logged | "The selected AI provider refused the request. Check the model name in Settings." | possibly, the model |
 | `provider-error` / `access-denied` | the selected provider's adapter, HTTP 403 for OpenAI, Claude or Kimi | the status is logged | "The selected AI provider denied access for this request. Check the provider account's access to the selected project, workspace and model." | possibly, the provider account's own access settings — not this extension's |
 | `provider-error` / `provider-refusal` | the selected provider's adapter, explicit refusal content in an OpenAI answer or Claude's `stop_reason: "refusal"` (§11.4) | the answer is discarded, not shown | "The selected AI provider declined to generate a summary for this request." | no |

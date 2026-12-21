@@ -5,6 +5,12 @@ v1.1.3 (Release Date: TBD)
 --------------------------
 - Improved English in documentation, source comments, and summarization
   prompts, and clarified repository maintenance policies.
+- Sent the header Anthropic requires from a browser origin with each Claude
+  request, so that a valid API key is no longer reported as refused.
+- Gave each long-page chunk only the headings that enclose its start as its
+  section, instead of also naming a preceding sibling heading.
+- Kept a failed state write from turning a concurrent side-panel state read
+  into an internal error.
 
 v1.1.2 (2026-11-24)
 -------------------
