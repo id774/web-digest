@@ -1,8 +1,8 @@
 web-digest Repository Version History
 =====================================
 
-v1.1.3 (Release Date: TBD)
---------------------------
+v1.1.3 (2026-12-25)
+-------------------
 - Improved English in documentation, source comments, and summarization
   prompts, and clarified repository maintenance policies.
 - Sent the header Anthropic requires from a browser origin with each Claude
