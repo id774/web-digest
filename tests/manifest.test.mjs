@@ -91,7 +91,7 @@ test("doc/VERSIONS preserves the finalized release and records both maintenance 
   );
   const entries = versions.split("\n\n");
   const pending = entries[1];
-  assert.match(pending, /^v1\.1\.3 \(Release Date: TBD\)\n-+\n/);
+  assert.match(pending, /^v1\.1\.3 \(2026-12-25\)\n-+\n/);
   const pendingBullets = pending.split("\n").filter((line) => line.startsWith("- "));
   assert.equal(pendingBullets.length, 4);
   assert.equal(
